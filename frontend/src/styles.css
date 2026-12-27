@@ -1,0 +1,29 @@
+:root {
+  --bg: #e3edf1; --card: #fbfdfe; --blue: #14508c; --ink: #13242f;
+  --mute: #546a77; --line: #c3d3da; --tape: #f4e58a; --danger: #a81f17;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px "Atkinson Hyperlegible", system-ui, sans-serif; }
+main { display: flex; flex-direction: column; max-width: 34rem; margin: 0 auto; height: 100dvh; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; touch-action: manipulation; }
+:focus-visible { outline: 3px solid #e07b00; outline-offset: 2px; }
+header { display: flex; justify-content: space-between; align-items: center; background: var(--blue); color: #fff;
+  padding: calc(20px + env(safe-area-inset-top)) 18px 12px; }
+h1 { margin: 0; font: 600 28px "Shantell Sans", cursive; }
+.link { min-height: 44px; font-size: 13px; }
+.error { margin: 0; padding: 10px 14px; background: #fbe4e2; color: var(--danger); font-weight: 700; }
+.empty { margin: 32px 14px; text-align: center; color: var(--mute); }
+ul { flex: 1; overflow: auto; list-style: none; margin: 0; padding: 0 0 calc(90px + env(safe-area-inset-bottom)); }
+li { display: flex; align-items: center; gap: 6px; padding: 12px 14px; background: var(--card); border-bottom: 1px solid var(--line); }
+.info { flex: 1; min-width: 0; }
+.name { display: inline-block; max-width: 100%; overflow-wrap: anywhere; background: var(--tape); padding: 2px 9px 3px;
+  font: 600 17px "Shantell Sans", cursive; transform: rotate(-1deg); }
+.date { margin-top: 4px; font-size: 12px; color: var(--mute); }
+.step { display: flex; align-items: center; gap: 2px; }
+.step button { width: 40px; height: 44px; font-size: 22px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+.step button:disabled { opacity: .35; cursor: default; }
+.step b { min-width: 24px; text-align: center; font-size: 18px; }
+.trash { display: grid; place-items: center; width: 40px; height: 44px; color: var(--danger); }
+.fab { position: fixed; right: max(16px, calc(50vw - 17rem + 16px)); bottom: calc(16px + env(safe-area-inset-bottom));
+  width: 58px; height: 58px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 30px; box-shadow: 0 3px 10px #0004; }
