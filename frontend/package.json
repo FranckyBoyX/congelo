@@ -6,7 +6,7 @@
     "test": "bun test",
     "typecheck": "tsc --noEmit",
     "dev": "bun dev.ts",
-    "build": "rm -rf dist && bun build ./index.html --outdir=dist --minify"
+    "build": "rm -rf dist && bun build ./index.html --outdir=dist --minify --production"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "^6.0.0",
