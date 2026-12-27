@@ -66,3 +66,11 @@ test("a failed load is not shown as an empty freezer", async () => {
   expect(screen.getByRole("alert").textContent).toBe("Impossible de joindre le congélo.");
   expect(screen.queryByText("Le congélo est vide.")).toBeNull();
 });
+
+test("the round + opens the form and Annuler closes it", async () => {
+  await open();
+  fireEvent.click(screen.getByRole("button", { name: "Ajouter un aliment" }));
+  expect(screen.getByRole("button", { name: "Mettre au congélo" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+  expect(screen.queryByRole("button", { name: "Mettre au congélo" })).toBeNull();
+});

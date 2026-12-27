@@ -1,11 +1,13 @@
 import { useState } from "react";
+import { AddForm } from "./AddForm";
 import { ItemRow } from "./ItemRow";
 import { sortItems } from "./sort";
 import type { SortMode } from "./types";
 import { useItems } from "./useItems";
 
 export function App() {
-  const { items, loaded, error, adjust, remove } = useItems();
+  const { items, loaded, error, add, adjust, remove } = useItems();
+  const [adding, setAdding] = useState(false);
   const [sort, setSort] = useState<SortMode>("oldest");
 
   return (
@@ -23,7 +25,8 @@ export function App() {
           <ItemRow key={item.id} item={item} onAdjust={adjust} onRemove={remove} />
         ))}
       </ul>
-      <button className="fab" aria-label="Ajouter un aliment">+</button>
+      <button className="fab" aria-label="Ajouter un aliment" onClick={() => setAdding(true)}>+</button>
+      {adding && <AddForm onSubmit={add} onClose={() => setAdding(false)} error={error} />}
     </main>
   );
 }
