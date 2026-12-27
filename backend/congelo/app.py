@@ -38,7 +38,12 @@ def create_app(db_path: str, static_dir: Optional[str] = None) -> Flask:
             return error("invalid_quantity", 400)
         if not _is_date(frozen_on):
             return error("invalid_date", 400)
-        return jsonify(store.add(name, quantity, frozen_on)), 201
+        request_id = data.get("requestId")
+        if request_id is not None and not (
+            isinstance(request_id, str) and 1 <= len(request_id) <= 64
+        ):
+            return error("invalid_request_id", 400)
+        return jsonify(store.add(name, quantity, frozen_on, request_id)), 201
 
     @app.post("/api/items/<int:item_id>/adjust")
     def adjust_item(item_id):

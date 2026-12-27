@@ -8,6 +8,9 @@ type Props = {
   error: string | null;
 };
 
+// Not crypto.randomUUID(): browsers only offer it over HTTPS or on localhost.
+const newRequestId = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(36)).join("");
+
 export function AddForm({ onSubmit, onClose, error }: Props) {
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState(1);
@@ -15,13 +18,17 @@ export function AddForm({ onSubmit, onClose, error }: Props) {
   const [pending, setPending] = useState(false);
   // State updates too late to stop a second submit in the same tick.
   const sending = useRef(false);
+  const lastSent = useRef({ content: "", requestId: "" });
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (sending.current || !name.trim()) return;
     sending.current = true;
     setPending(true);
-    const saved = await onSubmit({ name: name.trim(), quantity, frozenOn });
+    const item = { name: name.trim(), quantity, frozenOn };
+    const content = JSON.stringify(item);
+    if (content !== lastSent.current.content) lastSent.current = { content, requestId: newRequestId() };
+    const saved = await onSubmit({ ...item, requestId: lastSent.current.requestId });
     sending.current = false;
     setPending(false);
     if (saved) onClose();
@@ -31,7 +38,7 @@ export function AddForm({ onSubmit, onClose, error }: Props) {
     <form className="add" onSubmit={submit}>
       <header>
         <h1>Ajouter</h1>
-        <button type="button" className="link" onClick={onClose}>Annuler</button>
+        <button type="button" className="link" onClick={onClose} disabled={pending}>Annuler</button>
       </header>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="fields">

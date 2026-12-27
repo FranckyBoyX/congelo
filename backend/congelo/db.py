@@ -7,7 +7,8 @@ CREATE TABLE IF NOT EXISTS items (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     quantity INTEGER NOT NULL CHECK (quantity >= 0),
-    frozen_on TEXT NOT NULL
+    frozen_on TEXT NOT NULL,
+    request_id TEXT UNIQUE
 )
 """
 
@@ -35,13 +36,20 @@ class Store:
             lambda db: [dict(r) for r in db.execute(SELECT + " ORDER BY id")]
         )
 
-    def add(self, name: str, quantity: int, frozen_on: str) -> dict:
+    def add(
+        self, name: str, quantity: int, frozen_on: str, request_id: Optional[str] = None
+    ) -> dict:
+        """Add a batch. Repeating a request_id returns the batch it already made."""
         def work(db):
             cursor = db.execute(
-                "INSERT INTO items (name, quantity, frozen_on) VALUES (?, ?, ?)",
-                (name, quantity, frozen_on),
+                "INSERT INTO items (name, quantity, frozen_on, request_id)"
+                " VALUES (?, ?, ?, ?) ON CONFLICT (request_id) DO NOTHING",
+                (name, quantity, frozen_on, request_id),
             )
-            return self._get(db, cursor.lastrowid)
+            if cursor.rowcount:
+                return self._get(db, cursor.lastrowid)
+            row = db.execute(SELECT + " WHERE request_id = ?", (request_id,)).fetchone()
+            return dict(row)
 
         return self._run(work)
 

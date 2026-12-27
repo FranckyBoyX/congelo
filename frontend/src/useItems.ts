@@ -20,8 +20,12 @@ export function useItems() {
     return result;
   }, []);
 
+  // A ref as well as state: queued tasks need the current value.
+  const hasList = useRef(false);
+
   const fetchItems = useCallback(async () => {
     setItems(await api.list());
+    hasList.current = true;
     setLoaded(true);
   }, []);
 
@@ -40,11 +44,11 @@ export function useItems() {
 
   // Resolves to whether the change was saved. Never rejects, so the queue keeps going.
   const change = useCallback(
-    (task: () => Promise<void>): Promise<boolean> =>
+    (task: () => Promise<void | string>): Promise<boolean> =>
       enqueue(async () => {
         try {
-          await task();
-          setError(null);
+          const warning = await task();
+          setError(warning || null);
           return true;
         } catch (caught) {
           const status = caught instanceof ApiError ? caught.status : 0;
@@ -52,7 +56,9 @@ export function useItems() {
             setError(status === 404 ? GONE : NOT_EMPTY);
             await fetchItems().catch(() => setError(LOAD_FAILED));
           } else {
+            // The reply may be all that was lost, so show what the server really has.
             setError(SAVE_FAILED);
+            await fetchItems().catch(() => {});
           }
           return false;
         }
@@ -73,9 +79,15 @@ export function useItems() {
     (item: NewItem) =>
       change(async () => {
         const created = await api.add(item);
-        setItems((all) => [...all, created]);
+        if (hasList.current) {
+          // A retried add can return a batch that a reload already listed.
+          setItems((all) => [...all.filter((other) => other.id !== created.id), created]);
+          return;
+        }
+        // Without a first load, appending would show a nearly empty freezer.
+        return fetchItems().catch(() => LOAD_FAILED);
       }),
-    [change],
+    [change, fetchItems],
   );
 
   const adjust = useCallback(

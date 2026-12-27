@@ -33,3 +33,10 @@ def test_data_survives_reopening(tmp_path):
     path = str(tmp_path / "t.db")
     Store(path).add("Petits pois", 2, "2026-06-03")
     assert Store(path).list()[0]["name"] == "Petits pois"
+
+
+def test_repeated_request_id_adds_once(store):
+    first = store.add("Pain", 1, "2026-12-02", "abc")
+    again = store.add("Pain", 1, "2026-12-02", "abc")
+    assert again == first
+    assert len(store.list()) == 1

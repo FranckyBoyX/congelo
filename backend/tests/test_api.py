@@ -49,3 +49,16 @@ def test_serves_built_front_end(tmp_path):
     (tmp_path / "index.html").write_text("<title>ok</title>")
     client = create_app(str(tmp_path / "t.db"), str(tmp_path)).test_client()
     assert b"ok" in client.get("/").data
+
+
+def test_retried_add_creates_one_batch(client):
+    payload = {**GOOD, "requestId": "abc123"}
+    first = client.post("/api/items", json=payload)
+    again = client.post("/api/items", json=payload)
+    assert again.json == first.json
+    assert len(client.get("/api/items").json) == 1
+
+
+@pytest.mark.parametrize("request_id", ["", "x" * 65, 5])
+def test_rejects_bad_request_id(client, request_id):
+    assert client.post("/api/items", json={**GOOD, "requestId": request_id}).status_code == 400

@@ -30,7 +30,7 @@ test("submits the trimmed name, quantity and date, then closes", async () => {
   click("Plus");
   fireEvent.change(field("Date de congélation"), { target: { value: "2026-12-01" } });
   await submit();
-  expect(onSubmit).toHaveBeenCalledWith({ name: "Lasagne", quantity: 2, frozenOn: "2026-12-01" });
+  expect(onSubmit.mock.calls[0][0]).toMatchObject({ name: "Lasagne", quantity: 2, frozenOn: "2026-12-01" });
   expect(onClose).toHaveBeenCalledTimes(1);
 });
 
@@ -59,4 +59,24 @@ test("stays open with the input and error when saving fails", async () => {
   expect(onClose).not.toHaveBeenCalled();
   expect(field("Nom").value).toBe("Lasagne");
   expect(screen.getByRole("alert").textContent).toBe("Le changement n'a pas été enregistré.");
+});
+
+test("cannot be cancelled while saving", async () => {
+  setup(() => new Promise<boolean>(() => {}));
+  type("Lasagne");
+  await submit();
+  expect((screen.getByRole("button", { name: "Annuler" }) as HTMLButtonElement).disabled).toBe(true);
+});
+
+test("a retry reuses the request id until something changes", async () => {
+  const { onSubmit } = setup(async () => false);
+  type("Lasagne");
+  await submit();
+  await submit();
+  click("Plus");
+  await submit();
+  const ids = onSubmit.mock.calls.map(([item]) => item.requestId);
+  expect(ids[0]).toBeTruthy();
+  expect(ids[1]).toBe(ids[0]);
+  expect(ids[2]).not.toBe(ids[0]);
 });

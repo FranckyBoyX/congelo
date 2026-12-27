@@ -77,3 +77,30 @@ test("reloads on return", async () => {
   await waitFor(() => expect(calls.length).toBe(2));
   expect(calls[1]).toMatchObject({ method: "GET", url: "/api/items" });
 });
+
+test("a lost reply reloads the true quantity and keeps the message", async () => {
+  const { result } = await loaded(1);
+  act(() => {
+    result.current.adjust(1, 1);
+  });
+  await waitFor(() => expect(calls.length).toBe(2));
+  await act(async () => calls[1].fail());
+  await answer(2, 200, [pain(2)]);
+  expect(result.current.items[0].quantity).toBe(2);
+  expect(result.current.error).toBe("Le changement n'a pas été enregistré.");
+});
+
+test("adding after a failed first load fetches the whole list", async () => {
+  const { result } = renderHook(() => useItems());
+  await waitFor(() => expect(calls.length).toBe(1));
+  await act(async () => calls[0].fail());
+  act(() => {
+    result.current.add({ name: "Riz", quantity: 1, frozenOn: "2026-12-27" });
+  });
+  const riz = { id: 2, name: "Riz", quantity: 1, frozenOn: "2026-12-27" };
+  await answer(1, 201, riz);
+  await answer(2, 200, [pain(1), riz]);
+  expect(result.current.items).toEqual([pain(1), riz]);
+  expect(result.current.loaded).toBe(true);
+  expect(result.current.error).toBeNull();
+});
